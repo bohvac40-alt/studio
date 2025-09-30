@@ -8,34 +8,13 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { getInvoiceData } from './actions';
+import { getInvoiceData, getTextFromImage } from './actions';
 import { convertToCSV, downloadCSV } from '@/lib/csv';
 import type { ExtractInvoiceDataOutput } from '@/ai/flows/extract-invoice-data';
 import { InvoiceUploadCard } from '@/components/invoice-upload-card';
 import { InvoiceDataView, formSchema, type InvoiceFormValues } from '@/components/invoice-data-view';
+import { convertFileToDataURI } from '@/lib/utils';
 
-const sampleInvoiceText = `
-INVOICE
-Vendor: Office Supplies Inc.
-123 Business Rd.
-Suite 100
-Businesstown, TX 77002
-Bill to:
-John Smith
-456 Home St.
-Hometown, TX 77001
-Invoice #: 12345
-Date: 2024-07-28T12:00:00Z
-Description      | Qty | Price | Total
---------------------------------------
-Stapler          | 1   | $15.00| $15.00
-Paper (ream)     | 10  | $5.00 | $50.00
-Pens (box)       | 2   | $10.00| $20.00
---------------------------------------
-                                 SUBTOTAL   $85.00
-                                 TAX (8.25%) $7.01
-                                 TOTAL      $92.01
-`;
 
 export default function Home() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -61,8 +40,14 @@ export default function Home() {
     setUploadedImage(imageUrl);
 
     try {
-      const extractedText = sampleInvoiceText;
-      const result = await getInvoiceData(extractedText);
+      const imageDataUri = await convertFileToDataURI(file);
+      const textResult = await getTextFromImage(imageDataUri);
+      
+      if (textResult && 'error' in textResult && typeof textResult.error === 'string') {
+        throw new Error(textResult.error);
+      }
+      
+      const result = await getInvoiceData(textResult.text);
 
       if (result && 'error' in result && typeof result.error === 'string') {
         throw new Error(result.error);

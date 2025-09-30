@@ -50,9 +50,6 @@ export function InvoiceUploadCard({ onFileChange }: InvoiceUploadCardProps) {
         <Button asChild variant="outline" className="mt-6">
           <label htmlFor="file-upload">Browse Files</label>
         </Button>
-        <p className="text-xs text-muted-foreground mt-4">
-          For demonstration purposes, any uploaded image will use sample invoice data.
-        </p>
       </CardContent>
     </Card>
   );
