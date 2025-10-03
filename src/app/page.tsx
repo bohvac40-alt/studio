@@ -50,15 +50,15 @@ export default function Home() {
         vendorName: result.vendorName,
       });
       toast({
-        title: "Success!",
-        description: "Invoice data extracted successfully.",
+        title: "Úspech!",
+        description: "Údaje z faktúry boli úspešne extrahované.",
       });
     } catch (e: any) {
-      setError(e.message || 'An unknown error occurred.');
+      setError(e.message || 'Vyskytla sa neznáma chyba.');
       toast({
         variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: e.message || 'Failed to extract invoice data.',
+        title: 'Ups! Niečo sa pokazilo.',
+        description: e.message || 'Nepodarilo sa extrahovať údaje z faktúry.',
       });
     } finally {
       setIsLoading(false);
@@ -67,10 +67,10 @@ export default function Home() {
 
   const onDownloadCSV = (data: InvoiceFormValues) => {
     const csvString = convertToCSV([data]);
-    downloadCSV(csvString, `invoice-${data.invoiceNumber || 'data'}.csv`);
+    downloadCSV(csvString, `faktura-${data.invoiceNumber || 'data'}.csv`);
     toast({
-      title: "Download Started",
-      description: "Your CSV file is being downloaded.",
+      title: "Sťahovanie začalo",
+      description: "Váš CSV súbor sa sťahuje.",
     });
   };
 
@@ -88,7 +88,7 @@ export default function Home() {
         <header className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">InvoicePilot</h1>
           <p className="text-lg text-muted-foreground mt-2">
-            Upload an invoice image to automatically extract and validate its data.
+            Nahrajte obrázok faktúry a automaticky extrahujte a overte jej údaje.
           </p>
         </header>
 
@@ -99,8 +99,8 @@ export default function Home() {
                   return (
                     <div className="flex flex-col items-center justify-center text-center w-full">
                       <Loader2 className="w-16 h-16 animate-spin text-primary mb-4" />
-                      <p className="text-xl font-medium">Extracting invoice data...</p>
-                      <p className="text-muted-foreground">The AI is working its magic. Please wait a moment.</p>
+                      <p className="text-xl font-medium">Extrahujem dáta z faktúry...</p>
+                      <p className="text-muted-foreground">AI pracuje na svojej mágii. Prosím, chvíľu počkajte.</p>
                     </div>
                   );
                 }
@@ -109,9 +109,9 @@ export default function Home() {
                   return (
                     <Alert variant="destructive" className="max-w-2xl mx-auto">
                       <AlertCircle className="h-4 w-4" />
-                      <AlertTitle>Error</AlertTitle>
+                      <AlertTitle>Chyba</AlertTitle>
                       <AlertDescription>{error}</AlertDescription>
-                      <Button variant="link" onClick={handleReset} className="p-0 h-auto mt-2 text-destructive">Try again</Button>
+                      <Button variant="link" onClick={handleReset} className="p-0 h-auto mt-2 text-destructive">Skúsiť znova</Button>
                     </Alert>
                   );
                 }

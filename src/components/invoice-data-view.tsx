@@ -11,10 +11,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export const formSchema = z.object({
-  invoiceNumber: z.string().min(1, 'Invoice number is required'),
-  date: z.string().min(1, 'Date is required'),
-  totalAmount: z.coerce.number().min(0.01, 'Total amount must be greater than 0'),
-  vendorName: z.string().min(1, 'Vendor name is required'),
+  invoiceNumber: z.string().min(1, 'Číslo faktúry je povinné'),
+  date: z.string().min(1, 'Dátum je povinný'),
+  totalAmount: z.coerce.number().min(0.01, 'Celková suma musí byť väčšia ako 0'),
+  vendorName: z.string().min(1, 'Názov dodávateľa je povinný'),
 });
 
 export type InvoiceFormValues = z.infer<typeof formSchema>;
@@ -32,8 +32,8 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Validate Invoice Data</CardTitle>
-        <CardDescription>Review and edit the extracted data, then download as CSV.</CardDescription>
+        <CardTitle>Overiť údaje faktúry</CardTitle>
+        <CardDescription>Skontrolujte a upravte extrahované údaje, potom si ich stiahnite ako CSV.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid md:grid-cols-2 gap-8">
@@ -50,7 +50,7 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
             <div>
               <Label htmlFor="vendorName" className="flex items-center gap-2 mb-2">
                 <Building className="w-4 h-4" />
-                Vendor Name
+                Názov dodávateľa
               </Label>
               <Controller
                 name="vendorName"
@@ -62,7 +62,7 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
             <div>
               <Label htmlFor="invoiceNumber" className="flex items-center gap-2 mb-2">
                 <FileText className="w-4 h-4" />
-                Invoice Number
+                Číslo faktúry
               </Label>
               <Controller
                 name="invoiceNumber"
@@ -74,7 +74,7 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
             <div>
               <Label htmlFor="date" className="flex items-center gap-2 mb-2">
                 <Calendar className="w-4 h-4" />
-                Date
+                Dátum
               </Label>
               <Controller
                 name="date"
@@ -86,7 +86,7 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
             <div>
               <Label htmlFor="totalAmount" className="flex items-center gap-2 mb-2">
                 <DollarSign className="w-4 h-4" />
-                Total Amount
+                Celková suma
               </Label>
               <Controller
                 name="totalAmount"
@@ -98,10 +98,10 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button type="submit" className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
                 <Download className="mr-2 h-4 w-4" />
-                Download CSV
+                Stiahnuť CSV
               </Button>
               <Button variant="outline" type="button" onClick={onReset} className="w-full sm:w-auto">
-                Start Over
+                Začať odznova
               </Button>
             </div>
           </form>

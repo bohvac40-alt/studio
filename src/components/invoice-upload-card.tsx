@@ -38,8 +38,8 @@ export function InvoiceUploadCard({ onFileChange }: InvoiceUploadCardProps) {
     >
       <CardContent className="p-12 flex flex-col items-center justify-center text-center">
         <Upload className="w-16 h-16 text-muted-foreground mb-4" />
-        <h3 className="text-2xl font-semibold">Upload your invoice</h3>
-        <p className="text-muted-foreground mt-2">Drag & drop an image file here, or click to select</p>
+        <h3 className="text-2xl font-semibold">Nahrajte svoju faktúru</h3>
+        <p className="text-muted-foreground mt-2">Presuňte sem obrázok alebo kliknite pre výber súboru</p>
         <Input
           id="file-upload"
           type="file"
@@ -48,7 +48,7 @@ export function InvoiceUploadCard({ onFileChange }: InvoiceUploadCardProps) {
           onChange={handleFileSelect}
         />
         <Button asChild variant="outline" className="mt-6">
-          <label htmlFor="file-upload">Browse Files</label>
+          <label htmlFor="file-upload">Prehľadávať súbory</label>
         </Button>
       </CardContent>
     </Card>
