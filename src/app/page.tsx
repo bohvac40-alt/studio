@@ -25,6 +25,17 @@ export default function Home() {
 
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      supplier: { name: '', address: '', ico: '', dic: '', icdph: '' },
+      customer: { name: '', address: '', ico: '', dic: '', icdph: '' },
+      invoiceNumber: '',
+      issueDate: '',
+      dueDate: '',
+      deliveryDate: '',
+      paymentMethod: '',
+      lineItems: [],
+      summary: { subtotal: 0, vatAmount: 0, total: 0 },
+    }
   });
   const { reset, handleSubmit } = form;
 
@@ -44,12 +55,7 @@ export default function Home() {
       const result = await extractInvoiceData({ imageDataUri });
       
       setInvoiceData(result);
-      reset({
-        invoiceNumber: result.invoiceNumber,
-        date: result.date,
-        totalAmount: result.totalAmount,
-        vendorName: result.vendorName,
-      });
+      reset(result);
       toast({
         title: "Úspech!",
         description: "Údaje z faktúry boli úspešne extrahované.",
@@ -67,7 +73,19 @@ export default function Home() {
   }, [reset, toast]);
 
   const onDownloadCSV = (data: InvoiceFormValues) => {
-    const csvString = convertToCSV([data]);
+    // Flatten the data for CSV
+    const flattenedData = {
+      ...data.supplier,
+      ...data.customer,
+      invoiceNumber: data.invoiceNumber,
+      issueDate: data.issueDate,
+      dueDate: data.dueDate,
+      deliveryDate: data.deliveryDate,
+      paymentMethod: data.paymentMethod,
+      ...data.summary,
+      lineItems: JSON.stringify(data.lineItems)
+    }
+    const csvString = convertToCSV([flattenedData]);
     downloadCSV(csvString, `faktura-${data.invoiceNumber || 'data'}.csv`);
     toast({
       title: "Sťahovanie začalo",
@@ -88,7 +106,17 @@ export default function Home() {
     setInvoiceData(null);
     setError(null);
     setIsLoading(false);
-    reset({ invoiceNumber: '', date: '', totalAmount: 0, vendorName: '' });
+    reset({
+      supplier: { name: '', address: '', ico: '', dic: '', icdph: '' },
+      customer: { name: '', address: '', ico: '', dic: '', icdph: '' },
+      invoiceNumber: '',
+      issueDate: '',
+      dueDate: '',
+      deliveryDate: '',
+      paymentMethod: '',
+      lineItems: [],
+      summary: { subtotal: 0, vatAmount: 0, total: 0 },
+    });
   };
   
   return (

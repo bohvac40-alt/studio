@@ -22,12 +22,39 @@ export type ExtractInvoiceDataInput = z.infer<
   typeof ExtractInvoiceDataInputSchema
 >;
 
-const ExtractInvoiceDataOutputSchema = z.object({
-  invoiceNumber: z.string().describe('The invoice number.'),
-  date: z.string().describe('The invoice date in YYYY-MM-DD format.'),
-  totalAmount: z.number().describe('The total amount of the invoice.'),
-  vendorName: z.string().describe('The name of the vendor.'),
+const PartySchema = z.object({
+  name: z.string().describe('Meno spoločnosti alebo osoby.'),
+  address: z.string().describe('Plná adresa.'),
+  ico: z.string().optional().describe('IČO (Identifikačné číslo organizácie).'),
+  dic: z.string().optional().describe('DIČ (Daňové identifikačné číslo).'),
+  icdph: z.string().optional().describe('IČ DPH (IČ pre daň z pridanej hodnoty).'),
 });
+
+const LineItemSchema = z.object({
+  description: z.string().describe('Popis položky alebo služby.'),
+  quantity: z.number().describe('Množstvo.'),
+  unitPrice: z.number().describe('Jednotková cena.'),
+  total: z.number().describe('Celková cena za položku.'),
+});
+
+const SummarySchema = z.object({
+  subtotal: z.number().describe('Medzisúčet (celková suma bez DPH).'),
+  vatAmount: z.number().describe('Celková suma DPH.'),
+  total: z.number().describe('Celková suma na zaplatenie (vrátane DPH).'),
+});
+
+const ExtractInvoiceDataOutputSchema = z.object({
+  invoiceNumber: z.string().describe('Číslo faktúry.'),
+  issueDate: z.string().describe('Dátum vystavenia faktúry v formáte YYYY-MM-DD.'),
+  dueDate: z.string().describe('Dátum splatnosti faktúry v formáte YYYY-MM-DD.'),
+  deliveryDate: z.string().optional().describe('Dátum dodania tovaru alebo služby v formáte YYYY-MM-DD.'),
+  paymentMethod: z.string().optional().describe('Spôsob platby (napr. prevodom, v hotovosti).'),
+  supplier: PartySchema.describe('Údaje o dodávateľovi.'),
+  customer: PartySchema.describe('Údaje o odberateľovi.'),
+  lineItems: z.array(LineItemSchema).describe('Zoznam položiek na faktúre.'),
+  summary: SummarySchema.describe('Súhrnné finančné údaje faktúry.'),
+});
+
 
 export type ExtractInvoiceDataOutput = z.infer<
   typeof ExtractInvoiceDataOutputSchema
@@ -37,9 +64,12 @@ const extractInvoicePrompt = ai.definePrompt({
   name: 'extractInvoicePrompt',
   input: { schema: ExtractInvoiceDataInputSchema },
   output: { schema: ExtractInvoiceDataOutputSchema },
-  prompt: `You are an expert at extracting structured data from documents. 
+  prompt: `Ste expert na extrakciu štruktúrovaných dát z dokumentov v slovenčine. 
   
-  Analyze the following invoice image and extract the required fields.
+  Analyzujte nasledujúci obrázok faktúry a extrahujte požadované polia. Dávajte pozor na správne priradenie údajov pre dodávateľa (supplier) a odberateľa (customer). 
+  IČO je identifikačné číslo organizácie.
+  DIČ je daňové identifikačné číslo.
+  IČ DPH je identifikačné číslo pre daň z pridanej hodnoty.
   
   Image: {{media url=imageDataUri}}`,
 });
