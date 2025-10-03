@@ -55,8 +55,13 @@ export default function Home() {
       const imageDataUri = await convertFileToDataURI(file);
       const result = await extractInvoiceData({ imageDataUri });
       
-      setInvoiceData(result);
-      reset(result);
+      const dataToSet = {
+        ...result,
+        lineItems: result.lineItems || [],
+      };
+
+      setInvoiceData(dataToSet);
+      reset(dataToSet);
       toast({
         title: "Úspech!",
         description: "Údaje z faktúry boli úspešne extrahované.",
@@ -74,18 +79,27 @@ export default function Home() {
   }, [reset, toast]);
 
   const onDownloadCSV = (data: InvoiceFormValues) => {
-    // Flatten the data for CSV
     const flattenedData = {
-      ...data.supplier,
-      ...data.customer,
-      invoiceNumber: data.invoiceNumber,
-      issueDate: data.issueDate,
-      dueDate: data.dueDate,
-      deliveryDate: data.deliveryDate,
-      paymentMethod: data.paymentMethod,
-      ...data.summary,
-      notes: data.notes,
-      lineItems: JSON.stringify(data.lineItems)
+      cislo_faktury: data.invoiceNumber,
+      datum_vystavenia: data.issueDate,
+      datum_splatnosti: data.dueDate,
+      datum_dodania: data.deliveryDate,
+      sposob_platby: data.paymentMethod,
+      dodavatel_nazov: data.supplier.name,
+      dodavatel_adresa: data.supplier.address,
+      dodavatel_ico: data.supplier.ico,
+      dodavatel_dic: data.supplier.dic,
+      dodavatel_ic_dph: data.supplier.icdph,
+      odberatel_nazov: data.customer.name,
+      odberatel_adresa: data.customer.address,
+      odberatel_ico: data.customer.ico,
+      odberatel_dic: data.customer.dic,
+      odberatel_ic_dph: data.customer.icdph,
+      medzisucet: data.summary.subtotal,
+      dph: data.summary.vatAmount,
+      celkova_suma: data.summary.total,
+      poznamky: data.notes,
+      polozky: JSON.stringify(data.lineItems)
     }
     const csvString = convertToCSV([flattenedData]);
     downloadCSV(csvString, `faktura-${data.invoiceNumber || 'data'}.csv`);
@@ -176,3 +190,5 @@ export default function Home() {
     </main>
   );
 }
+
+    

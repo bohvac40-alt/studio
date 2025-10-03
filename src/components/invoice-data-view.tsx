@@ -68,8 +68,12 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
   const formatDateForInput = (dateString: string | null | undefined) => {
     if (!dateString) return '';
     try {
-      return new Date(dateString).toISOString().split('T')[0];
+      // Attempt to create a date and format it. If it fails, return the original (likely invalid) string or empty.
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return '';
+      return date.toISOString().split('T')[0];
     } catch (e) {
+      // If new Date() throws for any reason
       return '';
     }
   };
@@ -278,3 +282,5 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
     </Card>
   );
 }
+
+    
