@@ -46,12 +46,12 @@ export default function Home() {
         throw new Error("The n8n webhook URL is not configured. Please set NEXT_PUBLIC_N8N_WEBHOOK_URL in your environment variables.");
       }
 
-      const formData = new FormData();
-      formData.append('imageDataUri', imageDataUri);
-
       const response = await fetch(webhookUrl, {
         method: 'POST',
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ imageDataUri }),
       });
 
       if (!response.ok) {
