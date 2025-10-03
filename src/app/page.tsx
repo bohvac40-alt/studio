@@ -35,6 +35,7 @@ export default function Home() {
       paymentMethod: '',
       lineItems: [],
       summary: { subtotal: 0, vatAmount: 0, total: 0 },
+      notes: '',
     }
   });
   const { reset, handleSubmit } = form;
@@ -83,6 +84,7 @@ export default function Home() {
       deliveryDate: data.deliveryDate,
       paymentMethod: data.paymentMethod,
       ...data.summary,
+      notes: data.notes,
       lineItems: JSON.stringify(data.lineItems)
     }
     const csvString = convertToCSV([flattenedData]);
@@ -116,6 +118,7 @@ export default function Home() {
       paymentMethod: '',
       lineItems: [],
       summary: { subtotal: 0, vatAmount: 0, total: 0 },
+      notes: '',
     });
   };
   
@@ -125,7 +128,7 @@ export default function Home() {
         <header className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Evidencia faktúr</h1>
           <p className="text-lg text-muted-foreground mt-2">
-            Nahrajte obrázok faktúry a automaticky extrahujte a overte jej údaje.
+            Nahrajte obrázok alebo PDF faktúry a automaticky extrahujte a overte jej údaje.
           </p>
         </header>
 

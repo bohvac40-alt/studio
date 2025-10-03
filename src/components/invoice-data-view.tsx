@@ -3,7 +3,7 @@ import Image from 'next/image';
 import type { UseFormReturn } from 'react-hook-form';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
-import { FileText, Calendar, DollarSign, Building, Download, FileJson, Users, User, Hash, Briefcase, Banknote, Trash2, PlusCircle } from 'lucide-react';
+import { FileText, Calendar, DollarSign, Building, Download, FileJson, Users, Trash2, PlusCircle, PencilRuler } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 
 const partySchema = z.object({
   name: z.string().min(1, 'Meno je povinné'),
@@ -43,6 +44,7 @@ export const formSchema = z.object({
   paymentMethod: z.string().optional(),
   lineItems: z.array(lineItemSchema),
   summary: summarySchema,
+  notes: z.string().optional(),
 });
 
 
@@ -83,7 +85,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
           <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               {/* Supplier */}
-              <div className="space-y-4 p-4 border rounded-lg">
+              <div className="space-y-4 p-4 border rounded-lg bg-card">
                 <h3 className="font-semibold flex items-center gap-2"><Building className="w-5 h-5 text-primary" />Dodávateľ</h3>
                 <div>
                   <Label htmlFor="supplier.name">Meno</Label>
@@ -111,8 +113,8 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
               </div>
 
               {/* Customer */}
-              <div className="space-y-4 p-4 border rounded-lg">
-                <h3 className="font-semibold flex items-center gap-2"><User className="w-5 h-5 text-primary" />Odberateľ</h3>
+              <div className="space-y-4 p-4 border rounded-lg bg-card">
+                <h3 className="font-semibold flex items-center gap-2"><Users className="w-5 h-5 text-primary" />Odberateľ</h3>
                 <div>
                   <Label htmlFor="customer.name">Meno</Label>
                   <Controller name="customer.name" control={control} render={({ field }) => <Input {...field} />} />
@@ -141,7 +143,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
 
             <Separator />
             
-            <div className="p-4 border rounded-lg">
+            <div className="p-4 border rounded-lg bg-card">
                 <h3 className="font-semibold flex items-center gap-2 mb-4"><FileText className="w-5 h-5 text-primary" />Detaily faktúry</h3>
                 <div className="grid md:grid-cols-2 gap-6">
                     <div>
@@ -174,7 +176,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
             <Separator />
 
             {/* Line Items */}
-            <div className="space-y-4">
+            <div className="space-y-4 p-4 border rounded-lg bg-card">
               <h3 className="font-semibold flex items-center gap-2">Položky faktúry</h3>
               <Table>
                 <TableHeader>
@@ -218,7 +220,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
             <Separator />
 
             {/* Summary */}
-            <div className="space-y-4 p-4 border rounded-lg">
+            <div className="space-y-4 p-4 border rounded-lg bg-card">
                 <h3 className="font-semibold flex items-center gap-2"><DollarSign className="w-5 h-5 text-primary" />Súhrn</h3>
                 <div className="grid md:grid-cols-3 gap-6">
                     <div>
@@ -237,16 +239,27 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                 </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button onClick={onDownloadCSV} className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
+             <Separator />
+
+            {/* Notes */}
+            <div className="space-y-4 p-4 border rounded-lg bg-card">
+                <h3 className="font-semibold flex items-center gap-2"><PencilRuler className="w-5 h-5 text-primary" />Poznámky</h3>
+                <div>
+                  <Label htmlFor="notes">Ďalšie informácie</Label>
+                  <Controller name="notes" control={control} render={({ field }) => <Textarea {...field} rows={4} placeholder="Ďalšie informácie extrahované z faktúry..."/>} />
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4 pt-4">
+              <Button onClick={onDownloadCSV} className="flex-grow sm:flex-grow-0 bg-accent text-accent-foreground hover:bg-accent/90">
                 <Download className="mr-2 h-4 w-4" />
                 Stiahnuť CSV
               </Button>
-              <Button onClick={onDownloadJSON} className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
+              <Button onClick={onDownloadJSON} className="flex-grow sm:flex-grow-0 bg-accent text-accent-foreground hover:bg-accent/90">
                 <FileJson className="mr-2 h-4 w-4" />
                 Stiahnuť JSON
               </Button>
-              <Button variant="outline" type="button" onClick={onReset} className="w-full sm:w-auto">
+              <Button variant="outline" type="button" onClick={onReset} className="flex-grow sm:flex-grow-0 sm:ml-auto">
                 Začať odznova
               </Button>
             </div>

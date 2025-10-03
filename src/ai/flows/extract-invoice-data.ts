@@ -53,6 +53,7 @@ const ExtractInvoiceDataOutputSchema = z.object({
   customer: PartySchema.describe('Údaje o odberateľovi.'),
   lineItems: z.array(LineItemSchema).describe('Zoznam položiek na faktúre.'),
   summary: SummarySchema.describe('Súhrnné finančné údaje faktúry.'),
+  notes: z.string().optional().describe('Akékoľvek ďalšie relevantné informácie, text alebo poznámky nájdené na faktúre, ktoré sa nezmestia do iných polí.'),
 });
 
 
@@ -70,6 +71,7 @@ const extractInvoicePrompt = ai.definePrompt({
   IČO je identifikačné číslo organizácie.
   DIČ je daňové identifikačné číslo.
   IČ DPH je identifikačné číslo pre daň z pridanej hodnoty.
+  Do poľa 'notes' vložte akýkoľvek ďalší text alebo dôležité informácie, ktoré sa nenachádzajú v ostatných štruktúrovaných poliach.
   
   Image: {{media url=imageDataUri}}`,
 });
