@@ -8,7 +8,6 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { getInvoiceData, getTextFromImage } from './actions';
 import { convertToCSV, downloadCSV } from '@/lib/csv';
 import type { ExtractInvoiceDataOutput } from '@/ai/flows/extract-invoice-data';
 import { InvoiceUploadCard } from '@/components/invoice-upload-card';
@@ -41,17 +40,26 @@ export default function Home() {
 
     try {
       const imageDataUri = await convertFileToDataURI(file);
-      const textResult = await getTextFromImage(imageDataUri);
-      
-      if (textResult && 'error' in textResult && typeof textResult.error === 'string') {
-        throw new Error(textResult.error);
-      }
-      
-      const result = await getInvoiceData(textResult.text);
+      const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL;
 
-      if (result && 'error' in result && typeof result.error === 'string') {
-        throw new Error(result.error);
+      if (!webhookUrl) {
+        throw new Error("The n8n webhook URL is not configured. Please set NEXT_PUBLIC_N8N_WEBHOOK_URL in your environment variables.");
       }
+
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ imageDataUri }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'An unknown error occurred during the webhook call.' }));
+        throw new Error(`Webhook failed: ${response.statusText} - ${errorData.message}`);
+      }
+      
+      const result: ExtractInvoiceDataOutput = await response.json();
       
       setInvoiceData(result);
       reset({
