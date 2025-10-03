@@ -68,13 +68,11 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
   const formatDateForInput = (dateString: string | null | undefined) => {
     if (!dateString) return '';
     try {
-      // Attempt to create a date and format it. If it fails, return the original (likely invalid) string or empty.
       const date = new Date(dateString);
-      if (isNaN(date.getTime())) return '';
+      if (isNaN(date.getTime())) return dateString; // Return original if invalid
       return date.toISOString().split('T')[0];
     } catch (e) {
-      // If new Date() throws for any reason
-      return '';
+      return dateString; // Return original if error
     }
   };
 
@@ -107,21 +105,21 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                 </div>
                 <div>
                   <Label htmlFor="supplier.address">Adresa</Label>
-                  <Controller name="supplier.address" control={control} render={({ field }) => <Input {...field} />} />
+                  <Controller name="supplier.address" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="supplier.ico">IČO</Label>
-                    <Controller name="supplier.ico" control={control} render={({ field }) => <Input {...field} />} />
+                    <Controller name="supplier.ico" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                   </div>
                   <div>
                     <Label htmlFor="supplier.dic">DIČ</Label>
-                    <Controller name="supplier.dic" control={control} render={({ field }) => <Input {...field} />} />
+                    <Controller name="supplier.dic" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                   </div>
                 </div>
                 <div>
                   <Label htmlFor="supplier.icdph">IČ DPH</Label>
-                  <Controller name="supplier.icdph" control={control} render={({ field }) => <Input {...field} />} />
+                  <Controller name="supplier.icdph" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                 </div>
               </div>
 
@@ -135,21 +133,21 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                 </div>
                 <div>
                   <Label htmlFor="customer.address">Adresa</Label>
-                  <Controller name="customer.address" control={control} render={({ field }) => <Input {...field} />} />
+                  <Controller name="customer.address" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="customer.ico">IČO</Label>
-                    <Controller name="customer.ico" control={control} render={({ field }) => <Input {...field} />} />
+                    <Controller name="customer.ico" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                   </div>
                   <div>
                     <Label htmlFor="customer.dic">DIČ</Label>
-                    <Controller name="customer.dic" control={control} render={({ field }) => <Input {...field} />} />
+                    <Controller name="customer.dic" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                   </div>
                 </div>
                 <div>
                   <Label htmlFor="customer.icdph">IČ DPH</Label>
-                  <Controller name="customer.icdph" control={control} render={({ field }) => <Input {...field} />} />
+                  <Controller name="customer.icdph" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                 </div>
               </div>
             </div>
@@ -166,7 +164,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                     </div>
                     <div>
                       <Label htmlFor="paymentMethod">Spôsob platby</Label>
-                      <Controller name="paymentMethod" control={control} render={({ field }) => <Input {...field} />} />
+                      <Controller name="paymentMethod" control={control} render={({ field }) => <Input {...field} value={field.value ?? ''} />} />
                     </div>
                     <div>
                       <Label htmlFor="issueDate">Dátum vystavenia</Label>
@@ -259,7 +257,7 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                 <h3 className="font-semibold flex items-center gap-2"><PencilRuler className="w-5 h-5 text-primary" />Poznámky</h3>
                 <div>
                   <Label htmlFor="notes">Ďalšie informácie</Label>
-                  <Controller name="notes" control={control} render={({ field }) => <Textarea {...field} rows={4} placeholder="Ďalšie informácie extrahované z faktúry..."/>} />
+                  <Controller name="notes" control={control} render={({ field }) => <Textarea {...field} rows={4} placeholder="Ďalšie informácie extrahované z faktúry..." value={field.value ?? ''}/>} />
                 </div>
             </div>
 
@@ -282,5 +280,3 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
     </Card>
   );
 }
-
-    
