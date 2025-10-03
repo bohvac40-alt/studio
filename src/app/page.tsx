@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { convertToCSV, downloadCSV } from '@/lib/csv';
-import type { ExtractInvoiceDataOutput } from '@/ai/flows/extract-invoice-data';
+import { extractInvoiceData, type ExtractInvoiceDataOutput } from '@/ai/flows/extract-invoice-data';
 import { InvoiceUploadCard } from '@/components/invoice-upload-card';
 import { InvoiceDataView, formSchema, type InvoiceFormValues } from '@/components/invoice-data-view';
 import { convertFileToDataURI } from '@/lib/utils';
@@ -39,26 +39,8 @@ export default function Home() {
     setUploadedImage(imageUrl);
 
     try {
-      const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL;
-
-      if (!webhookUrl) {
-        throw new Error("The n8n webhook URL is not configured. Please set NEXT_PUBLIC_N8N_WEBHOOK_URL in your environment variables.");
-      }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'An unknown error occurred during the webhook call.' }));
-        throw new Error(`Webhook failed: ${response.statusText} - ${errorData.message}`);
-      }
-      
-      const result: ExtractInvoiceDataOutput = await response.json();
+      const imageDataUri = await convertFileToDataURI(file);
+      const result = await extractInvoiceData({ imageDataUri });
       
       setInvoiceData(result);
       reset({
