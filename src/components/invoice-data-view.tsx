@@ -64,6 +64,15 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
     control,
     name: "lineItems",
   });
+  
+  const formatDateForInput = (dateString: string | null | undefined) => {
+    if (!dateString) return '';
+    try {
+      return new Date(dateString).toISOString().split('T')[0];
+    } catch (e) {
+      return '';
+    }
+  };
 
   return (
     <Card className="w-full">
@@ -157,17 +166,17 @@ export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownload
                     </div>
                     <div>
                       <Label htmlFor="issueDate">Dátum vystavenia</Label>
-                      <Controller name="issueDate" control={control} render={({ field }) => <Input type="date" {...field} value={typeof field.value === 'string' ? field.value.split('T')[0] : ''} />} />
+                      <Controller name="issueDate" control={control} render={({ field }) => <Input type="date" {...field} value={formatDateForInput(field.value)} />} />
                       {errors.issueDate && <p className="text-sm text-destructive mt-1">{errors.issueDate.message}</p>}
                     </div>
                     <div>
                       <Label htmlFor="dueDate">Dátum splatnosti</Label>
-                      <Controller name="dueDate" control={control} render={({ field }) => <Input type="date" {...field} value={typeof field.value === 'string' ? field.value.split('T')[0] : ''} />} />
+                      <Controller name="dueDate" control={control} render={({ field }) => <Input type="date" {...field} value={formatDateForInput(field.value)} />} />
                       {errors.dueDate && <p className="text-sm text-destructive mt-1">{errors.dueDate.message}</p>}
                     </div>
                     <div>
                       <Label htmlFor="deliveryDate">Dátum dodania</Label>
-                      <Controller name="deliveryDate" control={control} render={({ field }) => <Input type="date" {...field} value={typeof field.value === 'string' ? field.value.split('T')[0] : ''} />} />
+                      <Controller name="deliveryDate" control={control} render={({ field }) => <Input type="date" {...field} value={formatDateForInput(field.value)} />} />
                     </div>
                 </div>
             </div>
