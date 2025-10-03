@@ -13,6 +13,7 @@ import { extractInvoiceData, type ExtractInvoiceDataOutput } from '@/ai/flows/ex
 import { InvoiceUploadCard } from '@/components/invoice-upload-card';
 import { InvoiceDataView, formSchema, type InvoiceFormValues } from '@/components/invoice-data-view';
 import { convertFileToDataURI } from '@/lib/utils';
+import { downloadJSON } from '@/lib/json';
 
 
 export default function Home() {
@@ -25,7 +26,7 @@ export default function Home() {
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(formSchema),
   });
-  const { reset } = form;
+  const { reset, handleSubmit } = form;
 
   const handleFileChange = useCallback(async (file: File) => {
     if (!file) return;
@@ -73,6 +74,14 @@ export default function Home() {
       description: "Váš CSV súbor sa sťahuje.",
     });
   };
+  
+  const onDownloadJSON = (data: InvoiceFormValues) => {
+    downloadJSON(data, `faktura-${data.invoiceNumber || 'data'}.json`);
+    toast({
+      title: "Sťahovanie začalo",
+      description: "Váš JSON súbor sa sťahuje.",
+    });
+  };
 
   const handleReset = () => {
     setUploadedImage(null);
@@ -86,7 +95,7 @@ export default function Home() {
     <main className="flex min-h-screen w-full flex-col items-center py-12 px-4 sm:px-8">
       <div className="w-full max-w-6xl mx-auto flex flex-col items-center justify-center flex-grow">
         <header className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">InvoicePilot</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Evidencia faktúr</h1>
           <p className="text-lg text-muted-foreground mt-2">
             Nahrajte obrázok faktúry a automaticky extrahujte a overte jej údaje.
           </p>
@@ -121,7 +130,8 @@ export default function Home() {
                     <InvoiceDataView 
                       uploadedImage={uploadedImage}
                       form={form}
-                      onSubmit={onDownloadCSV}
+                      onDownloadCSV={handleSubmit(onDownloadCSV)}
+                      onDownloadJSON={handleSubmit(onDownloadJSON)}
                       onReset={handleReset}
                     />
                   );

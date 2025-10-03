@@ -1,9 +1,9 @@
 'use client';
 import Image from 'next/image';
-import type { UseFormReturn, SubmitHandler } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
-import { FileText, Calendar, DollarSign, Building, Download } from 'lucide-react';
+import { FileText, Calendar, DollarSign, Building, Download, FileJson } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -22,18 +22,19 @@ export type InvoiceFormValues = z.infer<typeof formSchema>;
 type InvoiceDataViewProps = {
   uploadedImage: string;
   form: UseFormReturn<InvoiceFormValues>;
-  onSubmit: SubmitHandler<InvoiceFormValues>;
+  onDownloadCSV: () => void;
+  onDownloadJSON: () => void;
   onReset: () => void;
 };
 
-export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: InvoiceDataViewProps) {
-  const { control, handleSubmit, formState: { errors } } = form;
+export function InvoiceDataView({ uploadedImage, form, onDownloadCSV, onDownloadJSON, onReset }: InvoiceDataViewProps) {
+  const { control, formState: { errors } } = form;
 
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Overiť údaje faktúry</CardTitle>
-        <CardDescription>Skontrolujte a upravte extrahované údaje, potom si ich stiahnite ako CSV.</CardDescription>
+        <CardDescription>Skontrolujte a upravte extrahované údaje, potom si ich stiahnite.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid md:grid-cols-2 gap-8">
@@ -46,7 +47,7 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
               className="rounded-md object-contain max-h-full w-auto"
             />
           </div>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
             <div>
               <Label htmlFor="vendorName" className="flex items-center gap-2 mb-2">
                 <Building className="w-4 h-4" />
@@ -96,9 +97,13 @@ export function InvoiceDataView({ uploadedImage, form, onSubmit, onReset }: Invo
               {errors.totalAmount && <p className="text-sm text-destructive mt-1">{errors.totalAmount.message}</p>}
             </div>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button type="submit" className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
+              <Button onClick={onDownloadCSV} className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
                 <Download className="mr-2 h-4 w-4" />
                 Stiahnuť CSV
+              </Button>
+              <Button onClick={onDownloadJSON} className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
+                <FileJson className="mr-2 h-4 w-4" />
+                Stiahnuť JSON
               </Button>
               <Button variant="outline" type="button" onClick={onReset} className="w-full sm:w-auto">
                 Začať odznova
